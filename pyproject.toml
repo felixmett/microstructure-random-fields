@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=83.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stochastic-material-reconstruction"
+version = "0.1.0"
+description = "Implementation of the mixture-random-field based material property generation algorithm by Gao, Y. et al."
+authors = [
+    { name = "Felix Mett"}
+]
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+
+dependencies = [
+    "numpy",
+    "scipy",
+    
+]
+
+[project.optional-dependencies]
+demo = [
+    "matplotlib"
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
