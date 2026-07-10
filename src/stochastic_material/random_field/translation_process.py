@@ -94,7 +94,8 @@ def implied_phase_indicator_autocorrelation(
     phase_indicators_y = map_to_phase_indicators(
         reqs.meshgrid[1], reqs.phase_fractions, reqs.phase_indicators
     )
-    integrand = (phase_indicators_x - reqs.indicator_mean) * (phase_indicators_y - reqs.indicator_mean) / reqs.indicator_var
+    integrand = (phase_indicators_x - reqs.mean_indicator_field) * (phase_indicators_y - reqs.mean_indicator_field)
+    itegrand /= reqs.var_indicator_field
     integrand *= gaussian_normalization * gaussian_exponent
 
     integral_y = trapezoid(integrand, reqs.grid, axis=1)
