@@ -62,3 +62,36 @@ def map_to_phase_indicators(
     for i_indicator in range(len(phase_indicators)):
         indicator_field[bins == i_indicator] = phase_indicators[i_indicator]
     return indicator_field
+
+
+def implied_phase_indicator_autocorrelation(
+    gaussian_autocorr: float,
+    reqs: IntegrationRequisites
+) -> float:
+    """
+    Computes the non-Gaussian phase indicator autocorrelation value corresponding to a single
+    given Gaussian autocorrelation value.
+
+    The phase indicator autocorrelation value is expressed through an integral equation. This
+    integral is computed using a translation function of standard Gaussian variables to phase
+    indicator values. The integral is evaluated numerically using the trapezoidal rule on a
+    discrete integration grid stored in `reqs`.
+    """
+    gaussian_normalization = 1 / (2 * np.pi * np.sqrt(1 - gaussian_autocorr**2 + reqs.eps))
+    gaussian_exponent = np.exp(
+        -(reqs.meshgrid[0]**2 + reqs.meshgrid[1]**2 - 2 * gaussian_autocorr * reqs.meshgrid[0] * reqs.meshgrid[1]) /
+        (2 * (1 - gaussian_autocorr**2 + reqs.eps))
+    )
+
+    phase_indicators_x = map_to_phase_indicators(
+        reqs.meshgrid[0], reqs.phase_fractions, reqs.phase_indicators
+    )
+    phase_indicators_y = map_to_phase_indicators(
+        reqs.meshgrid[1], reqs.phase_fractions, reqs.phase_indicators
+    )
+    integrand = (phase_indicators_x - reqs.indicator_mean) * (phase_indicators_y - reqs.indicator_mean) / reqs.indicator_var
+    integrand *= gaussian_normalization * gaussian_exponent
+
+    integral_y = trapezoid(integrand, reqs.grid, axis=1)
+    implied_autocorrelation = trapezoid(integral_y, reqs.grid)
+    return implied_autocorrelation
