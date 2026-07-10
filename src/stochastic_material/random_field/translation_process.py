@@ -95,3 +95,22 @@ def implied_phase_indicator_autocorrelation(
     integral_y = trapezoid(integrand, reqs.grid, axis=1)
     implied_autocorrelation = trapezoid(integral_y, reqs.grid)
     return implied_autocorrelation
+
+
+def optimization_objective(
+    gaussian_autocorr: np.ndarray,
+    target_autocorr: float,
+    reqs: IntegrationRequisites
+):
+    """
+    Optimization objective function that is passed to scipy's optimize method.
+
+    The objective function first computes the implied phase indicator autocorrelation
+    function through translating a Gaussian random field utilizing numerical integration.
+    The objective is to minimize the deviation of the target phase indicator autocorrelation
+    and the one obtained after translating the Gaussian random field.
+    """
+    implied_autocorr = implied_phase_indicator_autocorrelation(
+        gaussian_autocorr[0], reqs
+    )
+    return abs(implied_autocorr - target_autocorr)
