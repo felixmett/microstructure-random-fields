@@ -24,6 +24,10 @@ demo = [
     "matplotlib"
 ]
 
+dev = [
+    "pytest"
+]
+
 [tool.setuptools]
 package-dir = {"" = "src"}
 
