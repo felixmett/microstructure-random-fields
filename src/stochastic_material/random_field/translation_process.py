@@ -12,6 +12,11 @@ STANDARD_NORMAL = norm(loc=0, scale=1)
 
 @dataclass(frozen=True)
 class IntegrationRequisites:
+    """
+    Precomputed quantities needed to evaluate `implied_phase_indicator_autocorrelation`.
+
+    Bundles the integration grid, meshgrid, and phase indicator field mean/variance.
+    """
     grid: np.ndarray
     meshgrid: tuple[np.ndarray, np.ndarray]
     phase_fractions: np.ndarray
@@ -101,7 +106,7 @@ def optimization_objective(
     gaussian_autocorr: np.ndarray,
     target_autocorr: float,
     reqs: IntegrationRequisites
-):
+) -> float:
     """
     Optimization objective function that is passed to scipy's optimize method.
 
@@ -114,3 +119,26 @@ def optimization_objective(
         gaussian_autocorr[0], reqs
     )
     return abs(implied_autocorr - target_autocorr)
+
+
+def nearest_gaussian_autocorrelation(
+    target_autocorr: np.ndarray,
+    phase_fractions: np.ndarray,
+    phase_indicators: np.ndarray
+):
+    indicator_mean = 0
+    indicator_var = 0
+
+    # HERE target_autocorr NEEDS TO BE 1D!!!
+    # NOTE: IS n_grid + 1 PROPERLY HANDLED HERE?
+    n_grid = len(target_autocorr)
+    grid = np.arange(n_grid)
+    dists = np.abs(grid[:, np.newaxis] - grid[np.newaxis, :])
+
+    gaussian_autocorr = np.zeros_like(target_autocorr)
+    eps = np.finfo(target_autocorr.dtype).eps
+
+    for i in range(n_grid):
+        if i == 0:
+            gaussian_autocorr[i] = 1.
+            continue
