@@ -7,12 +7,12 @@ from stochastic_material.random_field.nearest_correlation_matrix import (
 )
 
 
-def _is_correlation_matrix(mat: np.ndarray, atol: float = 1e-6) -> bool:
-        symmetric = np.allclose(mat, mat.T, atol=atol)
-        unit_diag = np.allclose(np.diag(mat), 1.0, atol=atol)
-        eigvals = np.linalg.eigvalsh(mat)
-        psd = eigvals.min() > -atol
-        return symmetric and unit_diag and psd
+def _is_correlation_matrix(mat: np.ndarray, atol: float) -> bool:
+    symmetric = np.allclose(mat, mat.T, atol=atol)
+    unit_diag = np.allclose(np.diag(mat), 1.0, atol=atol)
+    eigvals = np.linalg.eigvalsh(mat)
+    psd = eigvals.min() > -atol
+    return symmetric and unit_diag and psd
 
 
 def test_non_unit_diagonal():
@@ -58,7 +58,7 @@ def test_full_and_partial_agree():
 
     assert _is_correlation_matrix(cmat_full)
     assert _is_correlation_matrix(cmat_partial)
-    assert np.allclose(cmat_full, cmat_partial, atol=1e-4)
+    assert np.allclose(cmat_full, cmat_partial, atol=1e-6)
 
 
 def test_weights_change_result():
