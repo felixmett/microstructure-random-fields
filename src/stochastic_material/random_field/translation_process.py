@@ -125,7 +125,7 @@ def map_to_phase_indicators(
 
 def implied_phase_indicator_autocorrelation(
     gaussian_autocorr: float,
-    reqs: IntegrationRequisites,
+    reqs: _IntegrationRequisites,
     eps: float
 ) -> float:
     """
@@ -150,7 +150,7 @@ def implied_phase_indicator_autocorrelation(
         reqs.meshgrid[1], reqs.phase_fractions, reqs.phase_indicators
     )
     integrand = (phase_indicators_x - reqs.mean_indicator_field) * (phase_indicators_y - reqs.mean_indicator_field)
-    itegrand /= reqs.var_indicator_field
+    integrand /= reqs.var_indicator_field
     integrand *= gaussian_normalization * gaussian_exponent
 
     integral_y = trapezoid(integrand, reqs.grid, axis=1)
@@ -161,7 +161,7 @@ def implied_phase_indicator_autocorrelation(
 def optimization_objective(
     gaussian_autocorr: np.ndarray,
     target_autocorr: float,
-    int_reqs: IntegrationRequisites,
+    int_reqs: _IntegrationRequisites,
     eps: float
 ) -> float:
     """
@@ -182,10 +182,19 @@ def nearest_gaussian_autocorrelation(
     target_autocorr: np.ndarray,
     phase_fractions: np.ndarray,
     phase_indicators: np.ndarray,
-    opt_settings: OptimizationSettings = OptimizationSettings(),
-    int_settings: NumericalIntegrationSettings = NumericalIntegrationSettings(),
-    nearcorr_settings: NearestCorrelationMatrixSettings = NearestCorrelationMatrixSettings()
+    opt_settings: OptimizationSettings | None = None,
+    int_settings: NumericalIntegrationSettings | None = None,
+    nearcorr_settings: NearestCorrelationMatrixSettings | None = None
 ):
+    """
+    Find the underlying Gaussian autocorrelation matrix whose translation-process
+    autocorrelation best matches a target (generally non-Gaussian) phase-indicator
+    autocorrelation function, then project it onto the nearest valid correlation matrix.
+    """
+    opt_settings = opt_settings or OptimizationSettings()
+    int_settings = int_settings or NumericalIntegrationSettings()
+    nearcorr_settings = nearcorr_settings or NearestCorrelationMatrixSettings()
+
     n_grid = len(target_autocorr)
     grid = np.arange(n_grid)
     distances = np.abs(grid[:, np.newaxis] - grid[np.newaxis, :])
