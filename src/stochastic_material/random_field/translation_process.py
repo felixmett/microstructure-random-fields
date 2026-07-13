@@ -39,6 +39,31 @@ class NumericalIntegrationSettings:
 
 
 @dataclass(frozen=True)
+class OptimizationSettings:
+    """
+    Settings for the determination of the Gaussian autocorrelation function
+    that best matches the non-Gaussian field's phase indicator autocorrelation
+    function.
+
+    Attributes
+    ----------
+    method : str, optional
+        Specifies the optimization algorithm used in scipy's minimize function.
+        Defaults to L-BFGS-B.
+    tol : float, optional
+        Tolerance for termination used inside of scipy's minimize.
+        Defaults to 1e-8.
+    options : dict, optional
+        Extra, method-specific solver options forwarded directly to scipy's
+        `minimize(..., options=...)`. Defaults to an empty dict, i.e.
+        scipy's own defaults for the chosen method.
+    """
+    method: str = "L-BFGS-B"
+    tol: float = 1e-8
+    options: dict = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
 class _IntegrationRequisites:
     """
     Precomputed quantities needed to evaluate `implied_phase_indicator_autocorrelation`.
