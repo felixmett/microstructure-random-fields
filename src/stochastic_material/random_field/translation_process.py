@@ -23,7 +23,6 @@ class IntegrationRequisites:
     phase_indicators: np.ndarray
     mean_indicator_field: float
     var_indicator_field: float
-    eps: float
 
     def __init__(
         self,
@@ -32,7 +31,6 @@ class IntegrationRequisites:
         n_integration_grid: int,
         phase_fractions: np.ndarray,
         phase_indicators: np.ndarray,
-        eps: float
     ):
         grid = np.linspace(lower_bound, upper_bound, n_integration_grid)
         meshgrid = np.meshgrid(grid, grid)
@@ -45,7 +43,6 @@ class IntegrationRequisites:
         super().__setattr__('phase_indicators', phase_indicators)
         super().__setattr__('mean_indicator_field', mean_indicator_field)
         super().__setattr__('var_indicator_field', var_indicator_field)
-        super().__setattr__('eps', eps)
 
 
 def map_to_phase_indicators(
@@ -71,7 +68,8 @@ def map_to_phase_indicators(
 
 def implied_phase_indicator_autocorrelation(
     gaussian_autocorr: float,
-    reqs: IntegrationRequisites
+    reqs: IntegrationRequisites,
+    eps: float
 ) -> float:
     """
     Computes the non-Gaussian phase indicator autocorrelation value corresponding to a single
@@ -82,10 +80,10 @@ def implied_phase_indicator_autocorrelation(
     indicator values. The integral is evaluated numerically using the trapezoidal rule on a
     discrete integration grid stored in `reqs`.
     """
-    gaussian_normalization = 1 / (2 * np.pi * np.sqrt(1 - gaussian_autocorr**2 + reqs.eps))
+    gaussian_normalization = 1 / (2 * np.pi * np.sqrt(1 - gaussian_autocorr**2 + eps))
     gaussian_exponent = np.exp(
         -(reqs.meshgrid[0]**2 + reqs.meshgrid[1]**2 - 2 * gaussian_autocorr * reqs.meshgrid[0] * reqs.meshgrid[1]) /
-        (2 * (1 - gaussian_autocorr**2 + reqs.eps))
+        (2 * (1 - gaussian_autocorr**2 + eps))
     )
 
     phase_indicators_x = map_to_phase_indicators(
@@ -106,7 +104,8 @@ def implied_phase_indicator_autocorrelation(
 def optimization_objective(
     gaussian_autocorr: np.ndarray,
     target_autocorr: float,
-    reqs: IntegrationRequisites
+    reqs: IntegrationRequisites,
+    eps: float
 ) -> float:
     """
     Optimization objective function that is passed to scipy's optimize method.
@@ -117,7 +116,7 @@ def optimization_objective(
     and the one obtained after translating the Gaussian random field.
     """
     implied_autocorr = implied_phase_indicator_autocorrelation(
-        gaussian_autocorr[0], reqs
+        gaussian_autocorr[0], reqs, eps
     )
     return abs(implied_autocorr - target_autocorr)
 
