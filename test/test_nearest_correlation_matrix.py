@@ -7,7 +7,7 @@ from stochastic_material.random_field.nearest_correlation_matrix import (
 )
 
 
-def _is_correlation_matrix(mat: np.ndarray, atol: float) -> bool:
+def _is_correlation_matrix(mat: np.ndarray, atol: float = 1e-12) -> bool:
     symmetric = np.allclose(mat, mat.T, atol=atol)
     unit_diag = np.allclose(np.diag(mat), 1.0, atol=atol)
     eigvals = np.linalg.eigvalsh(mat)
@@ -22,7 +22,7 @@ def test_non_unit_diagonal():
         [0, -1, 2],
     ], dtype=float)
     cmat = nearcorr(mat)
-    assert _is_correlation_matrix(cmat, atol=1e-6)
+    assert _is_correlation_matrix(cmat)
 
 
 def test_leave_valid_correlation_matrix_unchanged():
@@ -32,8 +32,8 @@ def test_leave_valid_correlation_matrix_unchanged():
         [0.3, 0.2, 1.0],
     ])
     cmat = nearcorr(mat)
-    assert _is_correlation_matrix(cmat, atol=1e-6)
-    assert np.allclose(cmat, mat, atol=1e-6)
+    assert _is_correlation_matrix(cmat)
+    assert np.allclose(cmat, mat, atol=1e-12)
 
 
 def test_random_symmetric_matrix():
@@ -43,7 +43,7 @@ def test_random_symmetric_matrix():
     mat = (m + m.T) / 2
     np.fill_diagonal(mat, 1.0)
     cmat = nearcorr(mat)
-    assert _is_correlation_matrix(cmat, atol=1e-6)
+    assert _is_correlation_matrix(cmat)
 
 
 def test_full_and_partial_agree():
@@ -56,9 +56,9 @@ def test_full_and_partial_agree():
     cmat_full = nearcorr(mat)
     cmat_partial = nearcorr(mat, NearestCorrelationMatrixSettings(use_partial_eigs=True))
 
-    assert _is_correlation_matrix(cmat_full, atol=1e-6)
-    assert _is_correlation_matrix(cmat_partial, atol=1e-6)
-    assert np.allclose(cmat_full, cmat_partial, atol=1e-6)
+    assert _is_correlation_matrix(cmat_full)
+    assert _is_correlation_matrix(cmat_partial)
+    assert np.allclose(cmat_full, cmat_partial, atol=1e-12)
 
 
 def test_weights_change_result():
@@ -73,9 +73,9 @@ def test_weights_change_result():
     settings = NearestCorrelationMatrixSettings(max_iterations=1000)
     cmat_weighted = nearcorr(mat, settings, w)
 
-    assert _is_correlation_matrix(cmat_unweighted, atol=1e-6)
-    assert _is_correlation_matrix(cmat_weighted, atol=1e-6)
-    assert not np.allclose(cmat_unweighted, cmat_weighted, atol=1e-6)
+    assert _is_correlation_matrix(cmat_unweighted)
+    assert _is_correlation_matrix(cmat_weighted)
+    assert not np.allclose(cmat_unweighted, cmat_weighted, atol=1e-12)
 
 
 def test_non_symmetric_input_raises():
