@@ -41,7 +41,7 @@ def test_nearest_gaussian_autocorrelation_recovers_known_gaussian_acf():
     # Start from a known, valid Gaussian ACF (exponential decay), push it
     # through the forward map to get the target phase-indicator ACF, then
     # check if nearest_gaussian_autocorrelation recovers the original
-    # Gaussian ACF from that target alone.
+    # Gaussian ACF from that target alone
     phase_fractions = np.array([0.3, 0.7])
     phase_indicators = np.array([0.0, 1.0])
 
@@ -63,12 +63,10 @@ def test_nearest_gaussian_autocorrelation_recovers_known_gaussian_acf():
  
     test_tol = 1e-12
     
-    # Valid correlation matrix.
+    # Valid correlation matrix
     assert np.allclose(recovered, recovered.T, atol=test_tol)
     assert np.allclose(np.diag(recovered), 1.0, atol=test_tol)
     assert np.linalg.eigvalsh(recovered).min() > -test_tol
  
-    # Recovers the known Gaussian ACF values.
-    print(true_gaussian_acf)
-    print(recovered[0, :])
+    # Recovers the known Gaussian ACF values
     assert np.allclose(recovered[0, :], true_gaussian_acf, atol=test_tol)
