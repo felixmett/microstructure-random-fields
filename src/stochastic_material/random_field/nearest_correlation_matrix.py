@@ -74,6 +74,10 @@ def nearcorr(
     tol = settings.tol
     if tol is None:
         tol = n * np.finfo(mat.dtype).eps
+    
+    pos_eig_tol = settings.pos_eig_tol
+    if pos_eig_tol is None:
+        pos_eig_tol = tol
 
     if w is None:
         w = np.ones(n)
@@ -84,7 +88,7 @@ def nearcorr(
         if w.shape != (n,):
             raise ValueError(f"Weight vector `w` must have length {n} (got {w.shape[0]}).")
 
-    projector = build_projector(mat, use_partial_eigs, tol, n_pos_eig)
+    projector = _build_projector(mat, use_partial_eigs, tol, n_pos_eig)
 
     # psd_proj / diag_proj follow Higham's X_k / Y_k: alternating projections
     # onto the PSD cone and onto the affine space of unit-diagonal matrices,
@@ -131,42 +135,37 @@ def nearcorr(
     return psd_proj
 
 
-def build_projector(
+def _build_projector(
         mat: np.ndarray,
         use_partial_eigs: bool,
-        tol: tuple[float, float],
-        n_pos_eig: int | None,
+        pos_eig_tol: float | None
 ) -> Callable[[np.ndarray], np.ndarray]:
     """
-    Resolve the projection strategy once, up front, instead of branching
-    on it inside every loop iteration.
+    Build projection strategy used in the iterative algorithm.
     """
     if not use_partial_eigs:
-        return proj_spd
+        return _proj_spd
 
-    if n_pos_eig is None:
-        d = np.linalg.eigvalsh(mat)
-        n_pos_eig = int(np.sum(d >= tol[1] * d[-1]))
+    d = np.linalg.eigvalsh(mat)
+    n_pos_eig = int(np.sum(d >= pos_eig_tol * d[-1]))
     logger.debug("n = %d, n_pos_eig = %d", mat.shape[0], n_pos_eig)
 
     def _partial_projector(resid: np.ndarray) -> np.ndarray:
-        cmat, n_found = proj_spd_eigs(resid, n_pos_eig, tol[1])
-        logger.debug("partial eigs: positive eigenvalues found = %d", n_found)
-        return cmat
+        proj_mat, n_found = _proj_spd_eigs(resid, n_pos_eig, pos_eig_tol)
+        logger.debug("partial eigendecomposition: positive eigenvalues found = %d", n_found)
+        return proj_mat
 
     return _partial_projector
 
 
-def proj_spd(mat: np.ndarray) -> np.ndarray:
+def _proj_spd(mat: np.ndarray) -> np.ndarray:
     """
     Project a symmetric matrix onto the positive semidefinite cone
     using a full eigendecomposition.
-    """
-    if mat.shape[0] != mat.shape[1]:
-        raise ValueError("Matrix must be square.")
-    if not np.allclose(mat, mat.T, atol=1e-12):
-        raise ValueError("Matrix is not symmetric!")
 
+    Assumes `mat` is already square and symmetric, which is guaranteed
+    if the function is called internally from `nearcorr`.
+    """
     d, v = np.linalg.eigh(mat)
     d_clipped = np.clip(d, a_min=0.0, a_max=None)
     mat = v @ np.diag(d_clipped) @ v.T
@@ -174,17 +173,15 @@ def proj_spd(mat: np.ndarray) -> np.ndarray:
     return mat
 
 
-def proj_spd_eigs(mat: np.ndarray, n_pos_eig: int, tol: float) -> tuple[np.ndarray, int]:
+def _proj_spd_eigs(mat: np.ndarray, n_pos_eig: int, tol: float) -> tuple[np.ndarray, int]:
     """
     Project a symmetric matrix onto the PSD cone using only its largest
     n_pos_eig eigenvalues (plus a safety margin), via a partial
     eigendecomposition. Intended for large `mat` where a full eigh is wasteful.
-    """
-    if mat.shape[0] != mat.shape[1]:
-        raise ValueError("Matrix must be square.")
-    if not np.allclose(mat, mat.T, atol=1e-12):
-        raise ValueError("Matrix is not symmetric!")
 
+    Assumes `mat` is already square and symmetric, which is guaranteed
+    if the function is called internally from `nearcorr`.
+    """
     n = mat.shape[0]
     k = min(n_pos_eig + 10, n)  # safety factor, capped at matrix size
 
