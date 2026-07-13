@@ -6,7 +6,7 @@ from scipy.integrate import trapezoid
 from scipy.optimize import minimize, Bounds
 from scipy.stats import norm
 
-from .nearest_correlation_matrix import (
+from stochastic_material.random_field.nearest_correlation_matrix import (
     NearestCorrelationMatrixSettings,
     nearcorr
 )
@@ -236,3 +236,19 @@ def nearest_gaussian_autocorrelation(
     gaussian_autocorr_matrix = gaussian_autocorr[distances]
     nearest_gaussian_autocorr = nearcorr(gaussian_autocorr_matrix, nearcorr_settings)
     return nearest_gaussian_autocorr
+
+
+if __name__=="__main__":
+    PHASE_FRACTIONS = np.array([0.3, 0.7])
+    PHASE_INDICATORS = np.array([0.0, 1.0])
+    
+    
+    def _make_reqs(int_settings=None):
+        int_settings = int_settings or NumericalIntegrationSettings()
+        return _IntegrationRequisites(int_settings, PHASE_FRACTIONS, PHASE_INDICATORS)
+
+    reqs = _make_reqs()
+    eps = np.finfo(float).eps
+    implied = implied_phase_indicator_autocorrelation(0.0, reqs, eps)
+
+    print(implied)
