@@ -5,13 +5,41 @@ import numpy as np
 from scipy.stats import norm
 from scipy.integrate import trapezoid
 
+from stochastic_material.random_field.nearest_correlation_matrix import (
+    NearestCorrelationMatrixSettings,
+    nearcorr
+)
+
 logger = logging.getLogger(__name__)
 
 STANDARD_NORMAL = norm(loc=0, scale=1)
 
 
 @dataclass(frozen=True)
-class IntegrationRequisites:
+class NumericalIntegrationSettings:
+    """
+    Settings for the numerical integration of the double integral over a
+    joint Gaussian with zero mean and specified autocorrelation.
+
+    Attributes
+    ----------
+    lower_bound : float, optional
+        Lower integration limit used in both integrals.
+        Defaults to -6.0.
+    upper_bound : float, optional
+        Upper integration limit used in both integrals.
+        Defaults to 6.0. 
+    n_integration_points : int, optional
+        Number of integration points used in both dimensions.
+        Defaults to 128.
+    """
+    lower_bound: float = -6.0
+    upper_bound: float = 6.0
+    n_integration_points: int = 128
+
+
+@dataclass(frozen=True)
+class _IntegrationRequisites:
     """
     Precomputed quantities needed to evaluate `implied_phase_indicator_autocorrelation`.
 
@@ -124,7 +152,9 @@ def optimization_objective(
 def nearest_gaussian_autocorrelation(
     target_autocorr: np.ndarray,
     phase_fractions: np.ndarray,
-    phase_indicators: np.ndarray
+    phase_indicators: np.ndarray,
+    int_settings: NumericalIntegrationSettings,
+    nearcorr_settings: NearestCorrelationMatrixSettings
 ):
     indicator_mean = 0
     indicator_var = 0
