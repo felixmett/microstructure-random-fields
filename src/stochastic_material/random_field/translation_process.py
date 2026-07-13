@@ -19,7 +19,8 @@ STANDARD_NORMAL = norm(loc=0, scale=1)
 class NumericalIntegrationSettings:
     """
     Settings for the numerical integration of the double integral over a
-    joint Gaussian with zero mean and specified autocorrelation.
+    joint Gaussian with zero mean and specified autocorrelation. Integration
+    is performed using the trapezoidal rule.
 
     Attributes
     ----------
@@ -79,13 +80,15 @@ class _IntegrationRequisites:
 
     def __init__(
         self,
-        lower_bound: float,
-        upper_bound: float,
-        n_integration_grid: int,
+        int_settings: NumericalIntegrationSettings,
         phase_fractions: np.ndarray,
         phase_indicators: np.ndarray,
     ):
-        grid = np.linspace(lower_bound, upper_bound, n_integration_grid)
+        grid = np.linspace(
+            int_settings.lower_bound,
+            int_settings.upper_bound,
+            int_settings.n_integration_points
+        )
         meshgrid = np.meshgrid(grid, grid)
         mean_indicator_field = np.sum(phase_indicators * phase_fractions)
         var_indicator_field = np.sum(((phase_indicators - mean_indicator_field) ** 2) * phase_fractions)
@@ -178,17 +181,13 @@ def nearest_gaussian_autocorrelation(
     target_autocorr: np.ndarray,
     phase_fractions: np.ndarray,
     phase_indicators: np.ndarray,
-    int_settings: NumericalIntegrationSettings,
-    nearcorr_settings: NearestCorrelationMatrixSettings
+    opt_settings: OptimizationSettings = OptimizationSettings(),
+    int_settings: NumericalIntegrationSettings = NumericalIntegrationSettings(),
+    nearcorr_settings: NearestCorrelationMatrixSettings = NearestCorrelationMatrixSettings()
 ):
-    indicator_mean = 0
-    indicator_var = 0
-
-    # HERE target_autocorr NEEDS TO BE 1D!!!
-    # NOTE: IS n_grid + 1 PROPERLY HANDLED HERE?
     n_grid = len(target_autocorr)
     grid = np.arange(n_grid)
-    dists = np.abs(grid[:, np.newaxis] - grid[np.newaxis, :])
+    distances = np.abs(grid[:, np.newaxis] - grid[np.newaxis, :])
 
     gaussian_autocorr = np.zeros_like(target_autocorr)
     eps = np.finfo(target_autocorr.dtype).eps
