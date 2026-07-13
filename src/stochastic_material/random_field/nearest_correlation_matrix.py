@@ -40,7 +40,7 @@ class NearestCorrelationMatrixSettings:
 
 def nearcorr(
         mat: np.ndarray,
-        settings: NearestCorrelationMatrixSettings | None = None,
+        settings: NearestCorrelationMatrixSettings = NearestCorrelationMatrixSettings(),
         w: np.ndarray | None = None
 ) -> np.ndarray:
     """
@@ -65,9 +65,6 @@ def nearcorr(
         Retrieved from https://nhigham.com/2013/02/13/the-nearest-correlation-matrix/
         (Accessed: August 12, 2025)
     """
-    if settings is None:
-        settings = NearestCorrelationMatrixSettings()
-
     if not np.allclose(mat, mat.T, atol=1e-12):
         raise ValueError("Input matrix `mat` must be symmetric.")
     n = mat.shape[0]
