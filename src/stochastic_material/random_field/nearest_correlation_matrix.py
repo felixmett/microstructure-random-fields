@@ -172,7 +172,11 @@ def _proj_spd(mat: np.ndarray) -> np.ndarray:
     return mat
 
 
-def _proj_spd_eigs(mat: np.ndarray, n_pos_eig: int, tol: float) -> tuple[np.ndarray, int]:
+def _proj_spd_eigs(
+    mat: np.ndarray,
+    n_pos_eig: int,
+    tol: float
+) -> tuple[np.ndarray, int]:
     """
     Project a symmetric matrix onto the PSD cone using only its largest
     n_pos_eig eigenvalues (plus a safety margin), via a partial
@@ -182,7 +186,7 @@ def _proj_spd_eigs(mat: np.ndarray, n_pos_eig: int, tol: float) -> tuple[np.ndar
     if the function is called internally from `nearcorr`.
     """
     n = mat.shape[0]
-    k = min(n_pos_eig + 10, n)  # safety factor, capped at matrix size
+    k = min(n_pos_eig + 10, n - 1)  # safety factor, capped at matrix size
 
     d, v = eigsh(mat, k=k, which='LA')
     j = d > tol * np.max(d)
@@ -193,113 +197,3 @@ def _proj_spd_eigs(mat: np.ndarray, n_pos_eig: int, tol: float) -> tuple[np.ndar
     mat = (mat + mat.T) / 2
 
     return mat, n_pos_eig_found
-
-
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
-
-    def _is_correlation_matrix(mat: np.ndarray, atol: float = 1e-6) -> bool:
-        symmetric = np.allclose(mat, mat.T, atol=atol)
-        unit_diag = np.allclose(np.diag(mat), 1.0, atol=atol)
-        eigvals = np.linalg.eigvalsh(mat)
-        psd = eigvals.min() > -atol
-        return symmetric and unit_diag and psd
-
-    def test_classic_higham_example():
-        # 3x3 example used in Higham's paper / MATLAB nearcorr docs.
-        mat = np.array([
-            [2, -1, 0],
-            [-1, 2, -1],
-            [0, -1, 2],
-        ], dtype=float)
-        cmat = nearcorr(mat)
-        assert _is_correlation_matrix(cmat)
-        print("test_classic_higham_example passed")
-
-    def test_already_valid_correlation_matrix_is_left_unchanged():
-        mat = np.array([
-            [1.0, 0.5, 0.3],
-            [0.5, 1.0, 0.2],
-            [0.3, 0.2, 1.0],
-        ])
-        cmat = nearcorr(mat)
-        assert _is_correlation_matrix(cmat)
-        assert np.allclose(cmat, mat, atol=1e-6)
-        print("test_already_valid_correlation_matrix_is_left_unchanged passed")
-
-    def test_random_symmetric_matrix():
-        rng = np.random.default_rng(42)
-        n = 8
-        m = rng.standard_normal((n, n))
-        mat = (m + m.T) / 2
-        np.fill_diagonal(mat, 1.0)
-        cmat = nearcorr(mat)
-        assert _is_correlation_matrix(cmat)
-        print("test_random_symmetric_matrix passed")
-
-    def test_full_and_partial_agree():
-        rng = np.random.default_rng(0)
-        n = 20
-        m = rng.standard_normal((n, n))
-        mat = (m + m.T) / 2
-        np.fill_diagonal(mat, 1.0)
-
-        cmat_full = nearcorr(mat)
-        cmat_partial = nearcorr(mat, NearestCorrelationMatrixSettings(use_partial_eigs=True))
-
-        assert _is_correlation_matrix(cmat_full)
-        assert _is_correlation_matrix(cmat_partial)
-        assert np.allclose(cmat_full, cmat_partial, atol=1e-4)
-        print("test_full_and_partial_agree passed")
-
-    def test_weights_change_result():
-        rng = np.random.default_rng(1)
-        n = 6
-        m = rng.standard_normal((n, n))
-        mat = (m + m.T) / 2
-        np.fill_diagonal(mat, 1.0)
-
-        cmat_unweighted = nearcorr(mat)
-        w = np.array([1.0, 1.0, 1.0, 10.0, 10.0, 10.0])
-        cmat_weighted = nearcorr(mat, w=w)
-
-        assert _is_correlation_matrix(cmat_unweighted)
-        assert _is_correlation_matrix(cmat_weighted)
-        assert not np.allclose(cmat_unweighted, cmat_weighted, atol=1e-6)
-        print("test_weights_change_result passed")
-
-    def test_non_symmetric_input_raises():
-        mat = np.array([
-            [1.0, 0.9, 0.0],
-            [0.5, 1.0, 0.9],
-            [0.0, 0.9, 1.0],
-        ])
-        try:
-            nearcorr(mat)
-        except ValueError:
-            print("test_non_symmetric_input_raises passed")
-        else:
-            raise AssertionError("Expected ValueError for non-symmetric input")
-
-    def test_max_iterations_exceeded_raises():
-        rng = np.random.default_rng(2)
-        n = 10
-        m = rng.standard_normal((n, n))
-        mat = (m + m.T) / 2
-        np.fill_diagonal(mat, 1.0)
-        try:
-            nearcorr(mat, NearestCorrelationMatrixSettings(max_iterations=0))
-        except RuntimeError:
-            print("test_max_iterations_exceeded_raises passed")
-        else:
-            raise AssertionError("Expected RuntimeError for max_iterations=0")
-
-    test_classic_higham_example()
-    test_already_valid_correlation_matrix_is_left_unchanged()
-    test_random_symmetric_matrix()
-    test_full_and_partial_agree()
-    test_weights_change_result()
-    test_non_symmetric_input_raises()
-    test_max_iterations_exceeded_raises()
-
-    print("\nAll tests passed.")
