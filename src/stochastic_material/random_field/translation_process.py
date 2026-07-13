@@ -2,10 +2,11 @@ from dataclasses import dataclass, field
 import logging
 
 import numpy as np
-from scipy.stats import norm
 from scipy.integrate import trapezoid
+from scipy.optimize import minimize, Bounds
+from scipy.stats import norm
 
-from stochastic_material.random_field.nearest_correlation_matrix import (
+from .nearest_correlation_matrix import (
     NearestCorrelationMatrixSettings,
     nearcorr
 )
@@ -160,7 +161,7 @@ def implied_phase_indicator_autocorrelation(
 def optimization_objective(
     gaussian_autocorr: np.ndarray,
     target_autocorr: float,
-    reqs: IntegrationRequisites,
+    int_reqs: IntegrationRequisites,
     eps: float
 ) -> float:
     """
@@ -172,7 +173,7 @@ def optimization_objective(
     and the one obtained after translating the Gaussian random field.
     """
     implied_autocorr = implied_phase_indicator_autocorrelation(
-        gaussian_autocorr[0], reqs, eps
+        gaussian_autocorr[0], int_reqs, eps
     )
     return abs(implied_autocorr - target_autocorr)
 
@@ -189,10 +190,40 @@ def nearest_gaussian_autocorrelation(
     grid = np.arange(n_grid)
     distances = np.abs(grid[:, np.newaxis] - grid[np.newaxis, :])
 
-    gaussian_autocorr = np.zeros_like(target_autocorr)
+    int_reqs = _IntegrationRequisites(
+        int_settings, phase_fractions=phase_fractions, phase_indicators=phase_indicators
+    )
     eps = np.finfo(target_autocorr.dtype).eps
+    autocorr_bounds = Bounds(lb=0, ub=1) 
 
+    gaussian_autocorr = np.zeros_like(target_autocorr)
     for i in range(n_grid):
         if i == 0:
             gaussian_autocorr[i] = 1.
             continue
+        
+        r0 = [target_autocorr[i]]
+        res = minimize(
+            optimization_objective, r0,
+            args=(target_autocorr[i], int_reqs, eps),
+            bounds=autocorr_bounds,
+            method=opt_settings.method,
+            tol=opt_settings.tol,
+            options=opt_settings.options
+        )
+
+        if not res.success:
+            logger.warning(
+                "Optimizer did not converge at lag %d (target=%.4g): %s",
+                i, target_autocorr[i], res.message,
+            )
+        logger.debug(
+            "lag %3d: target=%.4g -> gaussian_autocorr=%.4g (residual=%.2e)",
+            i, target_autocorr[i], res.x[0], res.fun,
+        )
+
+        gaussian_autocorr[i] = res.x[0]
+
+    gaussian_autocorr_matrix = gaussian_autocorr[distances]
+    nearest_gaussian_autocorr = nearcorr(gaussian_autocorr_matrix, nearcorr_settings)
+    return nearest_gaussian_autocorr
