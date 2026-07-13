@@ -21,19 +21,19 @@ class NearestCorrelationMatrixSettings:
         once the largest of the three relative differences drops below this
         value. Defaults to n * eps, where `n` and `eps` are inferred from
         input matrix `mat`. 
-    n_partial_eigs : int, optional
-        If given, use a partial eigendecomposition keeping this many of the
-        largest eigenvalues (plus a small safety margin) instead of a full
-        eigendecomposition. Defaults to `None`, meaning a full
-        eigendecomposition is performed.
+    use_partial_eigs : bool, optional
+        If given as `True`, use a partial eigendecomposition that only
+        computes the top-k eigenpairs, where k is determined from the number
+        of eigenvalues that exceed `pos_eig_tol * largest_eigenvalue_found`.
+        Defaults to `False`, meaning a full eigendecomposition is performed.
     pos_eig_tol : float, optional
-        Only used when `n_partial_eigs` is set. An eigenvalue is kept only if
-        it is greater than `pos_eig_tol * largest_eigenvalue_found`.
+        Only used when `use_partial_eigs` is set as `True`. An eigenvalue is
+        kept only if it is greater than `pos_eig_tol * largest_eigenvalue_found`.
         Defaults to copying `tol`.
     """
     max_iterations: int = 100
     tol: float | None = None
-    n_partial_eigs: int | None = None
+    use_partial_eigs: bool = False
     pos_eig_tol: float | None = None
 
 
@@ -131,7 +131,7 @@ def nearcorr(
     return psd_proj
 
 
-def _build_projector(
+def build_projector(
         mat: np.ndarray,
         use_partial_eigs: bool,
         tol: tuple[float, float],
