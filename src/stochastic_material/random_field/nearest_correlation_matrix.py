@@ -1,5 +1,6 @@
-import logging
 from collections.abc import Callable
+from dataclasses import dataclass
+import logging
 
 import numpy as np
 from scipy.sparse.linalg import eigsh
@@ -88,11 +89,10 @@ def nearcorr(
         if w.shape != (n,):
             raise ValueError(f"Weight vector `w` must have length {n} (got {w.shape[0]}).")
 
-    projector = _build_projector(mat, use_partial_eigs, tol, n_pos_eig)
+    projector = _build_projector(mat, settings.use_partial_eigs, pos_eig_tol)
 
     # psd_proj / diag_proj follow Higham's X_k / Y_k: alternating projections
-    # onto the PSD cone and onto the affine space of unit-diagonal matrices,
-    # with d_s the running Dykstra correction between the two.
+    # onto the PSD cone and onto the affine space of unit-diagonal matrices
     psd_proj = mat.copy()
     diag_proj = mat.copy()
     rel_diff_psd = rel_diff_diag = rel_diff_gap = np.inf
@@ -101,7 +101,7 @@ def nearcorr(
     w_half = np.sqrt(np.outer(w, w))
 
     iteration = 0
-    while max(rel_diff_psd, rel_diff_diag, rel_diff_gap) > tol[0]:
+    while max(rel_diff_psd, rel_diff_diag, rel_diff_gap) > tol:
         psd_proj_prev = psd_proj.copy()
         resid = psd_proj - d_s
         resid_weighted = w_half * resid
@@ -119,7 +119,6 @@ def nearcorr(
         rel_diff_diag = np.linalg.norm(diag_proj - diag_proj_prev, 'fro') / norm_diag_proj
         rel_diff_gap = np.linalg.norm(diag_proj - psd_proj, 'fro') / norm_diag_proj
 
-        # Feed the unit-diagonal projection into the next iteration's PSD step.
         psd_proj = diag_proj.copy()
 
         iteration += 1
@@ -128,9 +127,9 @@ def nearcorr(
             iteration, rel_diff_psd, rel_diff_diag, rel_diff_gap,
         )
 
-        if iteration > max_iterations:
+        if iteration > settings.max_iterations:
             raise RuntimeError(
-                f"Stopped after {max_iterations} iterations. Try increasing max_iterations."
+                f"Stopped after {settings.max_iterations} iterations. Try increasing max_iterations."
             )
     return psd_proj
 
@@ -245,8 +244,8 @@ if __name__ == "__main__":
         mat = (m + m.T) / 2
         np.fill_diagonal(mat, 1.0)
 
-        cmat_full = nearcorr(mat, use_partial_eigs=False)
-        cmat_partial = nearcorr(mat, use_partial_eigs=True)
+        cmat_full = nearcorr(mat)
+        cmat_partial = nearcorr(mat, NearestCorrelationMatrixSettings(use_partial_eigs=True))
 
         assert _is_correlation_matrix(cmat_full)
         assert _is_correlation_matrix(cmat_partial)
@@ -289,7 +288,7 @@ if __name__ == "__main__":
         mat = (m + m.T) / 2
         np.fill_diagonal(mat, 1.0)
         try:
-            nearcorr(mat, max_iterations=0)
+            nearcorr(mat, NearestCorrelationMatrixSettings(max_iterations=0))
         except RuntimeError:
             print("test_max_iterations_exceeded_raises passed")
         else:
