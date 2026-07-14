@@ -203,16 +203,13 @@ def nearest_gaussian_autocorrelation(
     int_settings = int_settings or NumericalIntegrationSettings()
     nearcorr_settings = nearcorr_settings or NearestCorrelationMatrixSettings()
 
-    n_grid = len(target_autocorr)
-    grid = np.arange(n_grid)
-    distances = np.abs(grid[:, np.newaxis] - grid[np.newaxis, :])
-
     int_reqs = _IntegrationRequisites(
         int_settings, phase_fractions=phase_fractions, phase_indicators=phase_indicators
     )
     eps = np.finfo(target_autocorr.dtype).eps
     autocorr_bounds = Bounds(lb=0, ub=1) 
 
+    n_grid = len(target_autocorr)
     gaussian_autocorr = np.zeros_like(target_autocorr)
     for i in range(n_grid):
         if i == 0:
@@ -241,6 +238,7 @@ def nearest_gaussian_autocorrelation(
 
         gaussian_autocorr[i] = res.x[0]
 
-    gaussian_autocorr_matrix = gaussian_autocorr[distances]
-    nearest_gaussian_autocorr = nearcorr(gaussian_autocorr_matrix, nearcorr_settings)
-    return nearest_gaussian_autocorr
+    unit_distances = np.arange(n_grid)
+    distance_matrix = np.abs(unit_distances[:, np.newaxis] - unit_distances[np.newaxis, :])
+    gaussian_autocorr_matrix = gaussian_autocorr[distance_matrix]
+    return nearcorr(gaussian_autocorr_matrix, nearcorr_settings)
