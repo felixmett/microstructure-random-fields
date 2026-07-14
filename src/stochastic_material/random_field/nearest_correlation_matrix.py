@@ -63,7 +63,7 @@ def nearcorr(
 
     N. J. Higham, The nearest correlation matrix.
         Retrieved from https://nhigham.com/2013/02/13/the-nearest-correlation-matrix/
-        (Accessed: August 12, 2025)
+        (Accessed: July 14, 2026)
     """
     if not np.allclose(mat, mat.T, atol=1e-12):
         raise ValueError("Input matrix `mat` must be symmetric.")
