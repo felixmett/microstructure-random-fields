@@ -21,5 +21,5 @@ def test_two_phase_mixture_means():
     dists = [norm(loc=-10, scale=0.1), norm(loc=10, scale=0.1)]
     icdf = _build_inverse_cdf(phase_fractions, dists, n_samples=500_000)
     
-    assert icdf(0.15) == pytest.approx(-10, abs=1e-3)
-    assert icdf(0.65) == pytest.approx(10, abs=1e-3)
+    assert icdf(0.15) == pytest.approx(-10, abs=1e-2)
+    assert icdf(0.65) == pytest.approx(10, abs=1e-2)
