@@ -136,6 +136,14 @@ def implied_phase_indicator_autocorrelation(
     integral is computed using a translation function of standard Gaussian variables to phase
     indicator values. The integral is evaluated numerically using the trapezoidal rule on a
     discrete integration grid stored in `reqs`.
+
+    The integral equation is given in Eq. (26) found in the reference below.
+
+    Reference
+    ----------
+    Y. Gao, Y. Jiao and Y. Liu, Ultra-efficient reconstruction of 3D microstructure and
+        distribution of properties of random heterogeneous materials containing multiple phases,
+        Acta Mater. 204 (2021) 116526, https://doi.org/10.1016/j.actamat.2020.116526.
     """
     gaussian_normalization = 1 / (2 * np.pi * np.sqrt(1 - gaussian_autocorr**2 + eps))
     gaussian_exponent = np.exp(
@@ -236,19 +244,3 @@ def nearest_gaussian_autocorrelation(
     gaussian_autocorr_matrix = gaussian_autocorr[distances]
     nearest_gaussian_autocorr = nearcorr(gaussian_autocorr_matrix, nearcorr_settings)
     return nearest_gaussian_autocorr
-
-
-if __name__=="__main__":
-    PHASE_FRACTIONS = np.array([0.3, 0.7])
-    PHASE_INDICATORS = np.array([0.0, 1.0])
-    
-    
-    def _make_reqs(int_settings=None):
-        int_settings = int_settings or NumericalIntegrationSettings()
-        return _IntegrationRequisites(int_settings, PHASE_FRACTIONS, PHASE_INDICATORS)
-
-    reqs = _make_reqs()
-    eps = np.finfo(float).eps
-    implied = implied_phase_indicator_autocorrelation(0.0, reqs, eps)
-
-    print(implied)
