@@ -4,8 +4,8 @@ import numpy as np
 from scipy.stats import norm
 
 from .input_validation import validate_inputs
-from .marginals import build_inverse_cdf
-from .translation_process import (
+from .random_field.marginals import build_inverse_cdf
+from .random_field.translation_process import (
     NumericalIntegrationSettings,
     OptimizationSettings,
     map_to_phase_indicators,
