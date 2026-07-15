@@ -144,3 +144,12 @@ class RandomFieldGenerator:
         )
         self.is_fitted = True
         return
+
+    def generate(self) -> Realization:
+        if not self.is_fitted:
+            raise RuntimeError("Call `fit` before `generate`.")
+
+        w = dimension_reduced_kl_expansion(self.eigvals, self.eigvecs, self.dim)
+        property_field = self.inverse_cdf(STANDARD_NORMAL.cdf(w))
+        microstructure = map_to_phase_indicators(w, self.phase_fractions, self.phase_indicators)
+        return Realization(property_field=property_field, microstructure=microstructure)
