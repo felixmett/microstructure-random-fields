@@ -32,3 +32,66 @@ class Realization:
     """
     property_field: np.ndarray
     microstructure: np.ndarray
+
+
+class RandomFieldGenerator:
+    """
+    Generates realizations of random multi-phase microstructures and their
+    associated continuous property fields, via translation-process theory
+    and a dimension-reduced Karhunen-Loeve (KL) expansion.
+ 
+    After calling `fit()`, each `generate()` returns a `Realization`
+    containing a continuous `property_field` and a discrete `microstructure`
+    obtained by thresholding it according to `phase_fractions`.
+ 
+    Parameters
+    ----------
+    dim : int
+        Number of spatial dimensions; 2 or 3.
+    autocorrelations : np.ndarray or sequence of np.ndarray
+        The *target* phase indicator autocorrelation of the underlying
+        microstructure. Given as one 1D array per axis due to the assumed
+        correlation structure used later in the dimension reduced Karhunen-
+        Loeve expansion. Autocorrelations must be evaluated on an equidistant
+        grid starting at lag 0.
+
+        If a single array is given, isotropy is assumed and it is 
+        consequently reused for every axis. In the anisotropic case, one
+        array per axis is required. All arrays must be the same length: only
+        square (dim=2) / cubic (dim=3) grids are supported.
+    mixture_distributions : sequence of frozen scipy distributions
+        Continuous property distribution for each material phase.
+    phase_fractions : sequence of float
+        Phase volume fraction of each phase; between 0 and 1, summing to 1.
+    phase_indicators : sequence of float
+        Value assigned to each phase in `microstructure`, e.g. `[0.0, 1.0]`
+        for a two-phase material.
+
+    References
+    ----------
+    Y. Gao, Y. Jiao and Y. Liu, Ultra-efficient reconstruction of 3D
+        microstructure and distribution of properties of random heterogeneous
+        materials containing multiple phases, Acta Mater. 204 (2021) 116526,
+        https://doi.org/10.1016/j.actamat.2020.116526.
+    """
+    def __init__(
+            self,
+            dim: int,
+            autocorrelations,
+            mixture_distributions,
+            phase_fractions,
+            phase_indicators,
+    ):
+        (
+            self.autocorrelations,
+            self.mixture_distributions,
+            self.phase_fractions,
+            self.phase_indicators,
+        ) = validate_inputs(dim, autocorrelations, mixture_distributions, phase_fractions, phase_indicators)
+        self.dim = dim
+
+        self.is_fitted = False
+        self.nearest_gaussian_acfs: list[np.ndarray] = []
+        self.inverse_cdf: PchipInterpolator | None = None
+        self.eigvals: list[np.ndarray] = []
+        self.eigvecs: list[np.ndarray] = []
