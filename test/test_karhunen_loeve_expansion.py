@@ -3,7 +3,7 @@ import math
 import numpy as np
 import pytest
 
-from stochastic_material.random_field.karhunen_loeve_expansion import (
+from randomstructures.random_field.karhunen_loeve_expansion import (
     correlation_eigvals_and_eigvecs, 
     dimension_reduced_kl_expansion
 )

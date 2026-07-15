@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from scipy.stats import norm
 
-from stochastic_material.random_field.marginals import _build_inverse_cdf
+from randomstructures.random_field.marginals import _build_inverse_cdf
 
 
 def test_single_phase_matches_known_distribution_quantiles():

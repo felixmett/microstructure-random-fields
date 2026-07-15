@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from stochastic_material.random_field.translation_process import (
+from randomstructures.random_field.translation_process import (
     map_to_phase_indicators,
     NumericalIntegrationSettings,
     OptimizationSettings,

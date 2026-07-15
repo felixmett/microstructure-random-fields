@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from stochastic_material.random_field.nearest_correlation_matrix import (
+from randomstructures.random_field.nearest_correlation_matrix import (
     NearestCorrelationMatrixSettings,
     nearcorr
 )

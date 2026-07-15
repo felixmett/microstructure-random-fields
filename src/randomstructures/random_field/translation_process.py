@@ -6,7 +6,7 @@ from scipy.integrate import trapezoid
 from scipy.optimize import minimize, Bounds
 from scipy.stats import norm
 
-from stochastic_material.random_field.nearest_correlation_matrix import (
+from randomstructures.random_field.nearest_correlation_matrix import (
     NearestCorrelationMatrixSettings,
     nearcorr
 )
