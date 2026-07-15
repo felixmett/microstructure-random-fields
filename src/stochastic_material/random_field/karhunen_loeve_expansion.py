@@ -22,9 +22,10 @@ def correlation_eigvals_and_eigvecs(
     """
     eigvals, eigvecs = [], []
     for corr_mat in gaussian_corr_mats:
-        eigs = np.linalg.eigh(corr_mat)
-        eigvals.append(eigs[0])
-        eigvecs.append(eigs[1])
+        vals, vecs = np.linalg.eigh(corr_mat)
+        vals = np.clip(vals, a_min=0.0, a_max=None)
+        eigvals.append(vals)
+        eigvecs.append(vecs)
 
     if len(eigvals) == 1:
         eigvals *= dim
