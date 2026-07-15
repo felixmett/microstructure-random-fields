@@ -95,3 +95,52 @@ class RandomFieldGenerator:
         self.inverse_cdf: PchipInterpolator | None = None
         self.eigvals: list[np.ndarray] = []
         self.eigvecs: list[np.ndarray] = []
+
+    def fit(
+            self,
+            icdf_n_samples: int = int(1e5),
+            opt_settings: OptimizationSettings | None = None,
+            int_settings: NumericalIntegrationSettings | None = None,
+            nearcorr_settings: NearestCorrelationMatrixSettings | None = None,
+    ):
+        """
+        Fit the generator: derive the nearest Gaussian autocorrelation for
+        each axis and build the marginal inverse CDF, in preparation for
+        `generate()`.
+ 
+        Parameters
+        ----------
+        icdf_n_samples : int, optional
+            Sample count used to build the marginal inverse CDF (see
+            `build_inverse_cdf`). Defaults to 1e5.
+        opt_settings : OptimizationSettings, optional
+            Settings for the `scipy.optimize.minimize` calls during the
+            derivation of the neareast Gaussian autocorrelation.
+            Defaults to `OptimizationSettings()`.
+        int_settings : NumericalIntegrationSettings, optional
+            Numerical integration settings for the translation-process
+            integral. Defaults to `NumericalIntegrationSettings()`.
+        nearcorr_settings : NearestCorrelationMatrixSettings, optional
+            Settings for projecting onto the nearest valid correlation
+            matrix. Defaults to `NearestCorrelationMatrixSettings()`.
+        """
+        self.nearest_gaussian_acfs = []
+        for target_autocorr in self.autocorrelations:
+            nearest_acf = nearest_gaussian_autocorrelation(
+                target_autocorr,
+                self.phase_fractions,
+                self.phase_indicators,
+                opt_settings=opt_settings,
+                int_settings=int_settings,
+                nearcorr_settings=nearcorr_settings,
+            )
+            self.nearest_gaussian_acfs.append(nearest_acf)
+
+        self.inverse_cdf = build_inverse_cdf(
+            self.phase_fractions, self.mixture_distributions, icdf_n_samples
+        )
+        self.eigvals, self.eigvecs = correlation_eigvals_and_eigvecs(
+            self.nearest_gaussian_acfs, self.dim
+        )
+        self.is_fitted = True
+        return
