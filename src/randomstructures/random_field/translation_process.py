@@ -68,7 +68,7 @@ class OptimizationSettings:
 @dataclass(frozen=True)
 class _IntegrationRequisites:
     """
-    Precomputed quantities needed to evaluate `implied_phase_indicator_autocorrelation`.
+    Precomputed quantities needed to evaluate `_implied_phase_indicator_autocorrelation`.
 
     Bundles the integration grid, meshgrid, and phase indicator field mean/variance.
     """
@@ -123,7 +123,7 @@ def map_to_phase_indicators(
     return indicator_field
 
 
-def implied_phase_indicator_autocorrelation(
+def _implied_phase_indicator_autocorrelation(
     gaussian_autocorr: float,
     reqs: _IntegrationRequisites,
     eps: float
@@ -166,7 +166,7 @@ def implied_phase_indicator_autocorrelation(
     return implied_autocorrelation
 
 
-def optimization_objective(
+def _optimization_objective(
     gaussian_autocorr: np.ndarray,
     target_autocorr: float,
     int_reqs: _IntegrationRequisites,
@@ -180,7 +180,7 @@ def optimization_objective(
     The objective is to minimize the deviation of the target phase indicator autocorrelation
     and the one obtained after translating the Gaussian random field.
     """
-    implied_autocorr = implied_phase_indicator_autocorrelation(
+    implied_autocorr = _implied_phase_indicator_autocorrelation(
         gaussian_autocorr[0], int_reqs, eps
     )
     return abs(implied_autocorr - target_autocorr)
@@ -218,7 +218,7 @@ def nearest_gaussian_autocorrelation(
         
         r0 = [target_autocorr[i]]
         res = minimize(
-            optimization_objective, r0,
+            _optimization_objective, r0,
             args=(target_autocorr[i], int_reqs, eps),
             bounds=autocorr_bounds,
             method=opt_settings.method,

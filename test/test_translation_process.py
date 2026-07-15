@@ -6,7 +6,7 @@ from randomstructures.random_field.translation_process import (
     NumericalIntegrationSettings,
     OptimizationSettings,
     _IntegrationRequisites,
-    implied_phase_indicator_autocorrelation,
+    _implied_phase_indicator_autocorrelation,
     nearest_gaussian_autocorrelation,
 )
 
@@ -54,7 +54,7 @@ def test_nearest_gaussian_autocorrelation_recovers_known_gaussian_acf():
     eps = np.finfo(true_gaussian_acf.dtype).eps
    
     target_autocorr = np.array([
-        implied_phase_indicator_autocorrelation(r, reqs, eps) for r in true_gaussian_acf
+        _implied_phase_indicator_autocorrelation(r, reqs, eps) for r in true_gaussian_acf
     ])
  
     recovered = nearest_gaussian_autocorrelation(

@@ -3,7 +3,7 @@ from scipy.interpolate import PchipInterpolator
 from scipy.stats._distn_infrastructure import rv_continuous_frozen
 
 
-def _build_inverse_cdf(
+def build_inverse_cdf(
     phase_fractions: np.ndarray,
     mixture_distributions: list[rv_continuous_frozen],
     n_samples: int
