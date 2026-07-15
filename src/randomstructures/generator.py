@@ -97,7 +97,7 @@ class RandomFieldGenerator:
 
     def fit(
             self,
-            icdf_n_samples: int = int(1e5),
+            icdf_n_samples: int = 100_000,
             opt_settings: OptimizationSettings | None = None,
             int_settings: NumericalIntegrationSettings | None = None,
             nearcorr_settings: NearestCorrelationMatrixSettings | None = None,
