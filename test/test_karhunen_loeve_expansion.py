@@ -37,15 +37,27 @@ def test_isotropic_case_reuses_single_matrix_for_all_axes():
         assert np.array_equal(eigvecs[0], eigvecs[i])
 
 
-def _extract_axis_samples(fields: np.ndarray, dim: int, axis: int) -> np.ndarray:
+def _axis_spatial_autocorrelation(fields: np.ndarray, dim: int, axis: int) -> np.ndarray:
     """
-    Extract samples varying along spatial axis `axis`, holding all other spatial axes fixed
-    at index 0. `fields` has shape (n_realizations,) + (n,) * dim. 
-    Returns shape (n_realizations, n).
+    Compute a Monte Carlo estimate of the spatial autocorrelation over a collection of sampled
+    random fields `fields` of shape (n_realizations,) + (n,) * dim for a given axis `axis`.
+    Returns shape (n,).
     """
-    index = [slice(None)] + [0] * dim
-    index[1 + axis] = slice(None)
-    return fields[tuple(index)]
+    n_samples, n_lags = fields.shape[:2]
+    n_lags = fields.shape[-1]
+
+    samples = np.moveaxis(fields, axis + 1, 1)
+    mu = samples.mean(axis=0, keepdims=True)
+    centered_samples = fields - mu
+
+    cov = np.zeros(n_lags)
+    for lag in range(n_lags):
+        valid_samples = centered_samples[:, :n_lags-lag]
+        lag_apart_samples = centered_samples[:, lag:]
+        prod = valid_samples * lag_apart_samples
+        cov[lag] = prod.mean()
+
+    return cov / cov[0]
 
 
 def test_dimension_reduced_kl_expansion_recovers_target_correlation():
@@ -75,6 +87,5 @@ def test_dimension_reduced_kl_expansion_recovers_target_correlation():
         # Compare target to Monte Carlo correlation estimate
         # Note: Due to isotropy, samples from each spatial axis should approximately recover target
         for axis in range(dim):
-            axis_samples = _extract_axis_samples(fields, dim, axis)
-            empirical_corr = np.corrcoef(axis_samples.T)
-            assert np.allclose(empirical_corr, target_corr, atol=1e-1)
+            empirical_corr = _axis_spatial_autocorrelation(fields, dim, axis)
+            assert np.allclose(empirical_corr, target_corr[0, :], atol=1e-1)
