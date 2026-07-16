@@ -3,7 +3,7 @@ reconstruction of multiphase heterogeneous material property fields.
 
 ## Installation
 
-The package is not published on PyPI and can be installed from source:
+The package can be installed from source:
 
 ```bash
 git clone https://github.com/felixmett/microstructure-random-fields.git <repository-path>
