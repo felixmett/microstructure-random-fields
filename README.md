@@ -1,3 +1,5 @@
+[![Build Status](https://github.com/felixmett/microstructure-random-fields/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/felixmett/microstructure-random-fields/actions/workflows/ci.yml?query=branch%3Amaster)
+
 This project is a Python implementation of the mixture random field method proposed by Gao et al. [1] for stochastic
 reconstruction of multiphase heterogeneous material property fields.
 
