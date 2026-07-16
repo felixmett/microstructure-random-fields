@@ -27,20 +27,18 @@ def validate_inputs(
     if dim not in (2, 3):
         raise ValueError(f"Random field generator only supports dim in {{2, 3}}, got {dim}.")
 
-    if isinstance(autocorrelations, np.ndarray):
-        autocorrelations = [autocorrelations]
-    elif isinstance(autocorrelations, Sequence):
+    if isinstance(autocorrelations, Sequence):
         autocorrelations = list(autocorrelations)
     else:
+        autocorrelations = [autocorrelations]
+
+    if not all(isinstance(acf, np.ndarray) for acf in autocorrelations):
         raise TypeError(
             "`autocorrelations` must be a 1D np.ndarray (the target phase indicator "
             "autocorrelation, evaluated on an integer lag grid) or a sequence of such arrays."
         )
-
-    if not all(isinstance(acf, np.ndarray) for acf in autocorrelations):
-        raise TypeError("All elements of `autocorrelations` must be np.ndarray instances.")
     if not all(acf.ndim == 1 for acf in autocorrelations):
-        raise ValueError("All arrays in `autocorrelations` must be 1-dimensional.")
+        raise ValueError("All arrays in `autocorrelations` must be 1D.")
     if len(autocorrelations) not in (1, dim):
         raise ValueError(
             f"`autocorrelations` must contain 1 array (isotropic case, reused for every "
