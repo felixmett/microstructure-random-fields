@@ -47,7 +47,7 @@ if __name__=="__main__":
     # WARNING: Large numbers can lead to significant computation
     # time and memory consumption 
     # (displayed demo figures have been generated with n=50)
-    n = 50
+    n = 10
 
     # Use the same settings as in three_phase_microstructure.py
     phase_fractions = [0.2, 0.5, 0.3]
