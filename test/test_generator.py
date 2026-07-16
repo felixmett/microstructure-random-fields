@@ -35,8 +35,6 @@ def test_default_random_field_generator_isotropic():
         assert realization.microstructure.shape == dim * (n,)
 
 
-# Warning comes from matern_autocorrelation and is handled in correlation/kernels.py already
-@pytest.mark.filterwarnings("ignore:invalid value encountered in multiply")
 def test_default_random_field_generator_anisotropic():
     n = 5
     lags = np.arange(n)
@@ -73,7 +71,7 @@ def test_random_field_generator_settings_isotropic():
     icdf_n_samples = 200_000
     int_settings = NumericalIntegrationSettings(n_integration_points=64)
     opt_settings = OptimizationSettings(tol=1e-10)
-    nearcorr_settings = NearestCorrelationMatrixSettings(max_iterations=50)
+    nearcorr_settings = NearestCorrelationMatrixSettings(max_iterations=500)
 
     for dim in (2, 3):
         generator = RandomFieldGenerator(
@@ -89,8 +87,6 @@ def test_random_field_generator_settings_isotropic():
         assert realization.microstructure.shape == dim * (n,)
 
 
-# Warning comes from matern_autocorrelation and is handled in correlation/kernels.py already
-@pytest.mark.filterwarnings("ignore:invalid value encountered in multiply")
 def test_random_field_generator_settings_anisotropic():
     n = 5
     lags = np.arange(n)
@@ -107,7 +103,7 @@ def test_random_field_generator_settings_anisotropic():
     icdf_n_samples = 200_000
     int_settings = NumericalIntegrationSettings(n_integration_points=64)
     opt_settings = OptimizationSettings(tol=1e-10)
-    nearcorr_settings = NearestCorrelationMatrixSettings(max_iterations=50)
+    nearcorr_settings = NearestCorrelationMatrixSettings(max_iterations=500)
 
     for dim in (2, 3):
         generator = RandomFieldGenerator(

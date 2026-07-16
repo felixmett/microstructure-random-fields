@@ -39,8 +39,6 @@ def test__check_lags():
         rational_quadratic_autocorrelation(2.0, 0.5),
     ],
 )
-# Warning comes from matern_autocorrelation and is handled in correlation/kernels.py already
-@pytest.mark.filterwarnings("ignore:invalid value encountered in scalar multiply")
 def test_autocorrelation_at_zero(kernel):
     assert np.isclose(kernel(0.0), 1.0)
 
@@ -54,8 +52,6 @@ def test_autocorrelation_at_zero(kernel):
         rational_quadratic_autocorrelation(1.0, 0.25),
     ],
 )
-# Warning comes from matern_autocorrelation and is handled in correlation/kernels.py already
-@pytest.mark.filterwarnings("ignore:invalid value encountered in multiply")
 def test_autocorrelation_range(kernel):
     lags = np.linspace(0, 5, 100)
     corr = kernel(lags)
