@@ -51,7 +51,7 @@ class OptimizationSettings:
     ----------
     method : str, optional
         Specifies the optimization algorithm used in scipy's minimize function.
-        Defaults to L-BFGS-B.
+        Defaults to Sequential Least Squares Programming (SLSQP).
     tol : float, optional
         Tolerance for termination used inside of scipy's minimize.
         Defaults to 1e-8.
@@ -60,7 +60,7 @@ class OptimizationSettings:
         `minimize(..., options=...)`. Defaults to an empty dict, i.e.
         scipy's own defaults for the chosen method.
     """
-    method: str = "L-BFGS-B"
+    method: str = "SLSQP"
     tol: float = 1e-8
     options: dict = field(default_factory=dict)
 
@@ -228,8 +228,8 @@ def nearest_gaussian_autocorrelation(
 
         if not res.success:
             logger.warning(
-                "Optimizer did not converge at lag %d (target=%.4g): %s",
-                i, target_autocorr[i], res.message,
+                "Optimizer did not converge at lag %d (target=%.4g): (residual=%.4g): (tolerance=%.4g): %s",
+                i, target_autocorr[i], res.fun, opt_settings.tol, res.message,
             )
         logger.debug(
             "lag %3d: target=%.4g -> gaussian_autocorr=%.4g (residual=%.2e)",
