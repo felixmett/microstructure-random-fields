@@ -33,7 +33,7 @@ where $F^{-1}$ denotes the mixture marginal's inverse CDF and $\Phi(\bullet)$ is
 
 $$T_I(y)= I_i, \text{ if } \Phi^{-1}\Big(\sum_{j=1}^{i-1}\rho_j\Big) < y \leq \Phi^{-1}\Big(\sum_{j=1}^{i}\rho_j\Big).$$
 
-Since this translation is nonlinear, we find the Gaussian autocorrelation $R_G$ that, after translation through $T_I$, reproduces a prescribed target $R_I$. This is done by numerically solving an optimization problem that minimizes the error between the target $R_I$ and the obtained autocorrelation after translating a Gaussian random field to the implied indicator field at each lag $\mathbf{\tau}$.
+To facilitate the generation process, we find the Gaussian autocorrelation $R_G$ that, after translation through $T_I$, reproduces a prescribed target $R_I$. This is done by solving an optimization problem that minimizes the error between the target $R_I$ and the obtained autocorrelation after translating a Gaussian random field to the implied indicator field at each lag $\mathbf{\tau}$.
 
 After finding the autocorrelation function $R_G$ of the Gaussian random field, it can be generated efficiently via a dimension-reduced Karhunen-Loeve expansion, and translated into realizations of $P(\mathbf{x}, \theta) = T_P(G(\mathbf{x}, \theta))$ and $I(\mathbf{x}, \theta) = T_I(G(\mathbf{x}, \theta))$.
 
